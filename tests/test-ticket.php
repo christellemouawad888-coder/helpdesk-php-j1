@@ -14,8 +14,8 @@ $ticket2 = new Ticket(
     "normale",
     "ouvert"
 );
-echo $ticket1->title;
-echo $ticket2->title;
+echo $ticket1->getTitle();
+echo $ticket2->getTitle();
 echo "\n";
 $ticket3 = new Ticket(
     3,
@@ -29,3 +29,22 @@ $ticket3->changeTitle("Imprimante hors service");
 $ticket3->changePriority("haute");
 $ticket3->close();
 $ticket3->display();
+try {
+    $ticket3->changePriority("urgente++");
+    echo "Le test a échoué.\n";
+} catch (InvalidArgumentException $exception) {
+    echo $exception->getMessage() . "\n";
+}
+try {
+    $ticket3->changeTitle("");
+    echo "Le test a échoué.\n";
+} catch (InvalidArgumentException $exception) {
+    echo $exception->getMessage() . "\n";
+}
+$ticket3->changePriority("critique");
+echo $ticket3->getPriority() . "\n";
+try {
+    echo $ticket3->priority;
+} catch (Error $erreur) {
+    echo "Accès direct à la priorité refusé.\n";
+}
