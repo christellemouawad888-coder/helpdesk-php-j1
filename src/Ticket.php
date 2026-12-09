@@ -1,28 +1,35 @@
 <?php
-class Ticket
+require_once __DIR__ . '/Contract/NotifiableInterface.php';
+class Ticket implements NotifiableInterface
 {
     private int $id;
     private string $title;
     private string $description;
     private string $priority;
     private string $status;
-
+    private User $creator;
+    private ?Technician $assignedTechnician = null;
+    private array $comments = [];
     public function __construct(
         int $id,
         string $title,
         string $description,
         string $priority,
-        string $status
+        string $status,
+        User $creator
     ) {
         $allowedStatuses = ['ouvert', 'en_cours', 'ferme'];
+
         if (!in_array($status, $allowedStatuses, true)) {
             throw new InvalidArgumentException('Etat invalide.');
         }
+
         $this->id = $id;
         $this->description = $description;
         $this->status = $status;
         $this->changeTitle($title);
         $this->changePriority($priority);
+        $this->creator = $creator;
     }
     public function display(): void
     {
@@ -37,6 +44,7 @@ class Ticket
         if (trim($newTitle) === '') {
             throw new InvalidArgumentException('Le titre ne peut pas etre vide.');
         }
+
         $this->title = $newTitle;
     }
     public function changePriority(string $priority): void
@@ -47,11 +55,11 @@ class Ticket
             'haute',
             'critique'
         ];
+
         if (!in_array($priority, $allowedPriorities, true)) {
-            throw new InvalidArgumentException(
-                'Priorite invalide.'
-            );
+            throw new InvalidArgumentException('Priorite invalide.');
         }
+
         $this->priority = $priority;
     }
     public function close(): void
@@ -73,5 +81,34 @@ class Ticket
     public function getStatus(): string
     {
         return $this->status;
+    }
+    public function getCreator(): User
+    {
+        return $this->creator;
+    }
+    public function assignTo(Technician $technician): void
+    {
+        $this->assignedTechnician = $technician;
+    }
+    public function getAssignedTechnician(): ?Technician
+    {
+        return $this->assignedTechnician;
+    }
+    public function unassign(): void
+    {
+        $this->assignedTechnician = null;
+    }
+    public function addComment(Comment $comment): void
+    {
+        $this->comments[] = $comment;
+    }
+    public function getComments(): array
+    {
+        return $this->comments;
+    }
+    public function getNotificationMessage(): string
+    {
+        return 'Le ticket #' . $this->id . ' "' . $this->title
+            . '" est actuellement ' . $this->status . ".";
     }
 }

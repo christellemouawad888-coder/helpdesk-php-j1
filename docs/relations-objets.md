@@ -1,0 +1,2 @@
+# Relations entre objets
+Dans mon Tp chaque ticket garde le nom de la personne qui l a cree on peut lui donner un technicien ou le laisser sans technicien. Client et Technician heritent de User parce qu ils ont des infos en commun comme le nom et le mail. Pour les notifications j ai utilise la meme interface dans Ticket et Comment et donc chaque classe renvoie son propre message.

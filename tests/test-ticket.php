@@ -1,28 +1,34 @@
 <?php
+require_once __DIR__ . '/../src/Client.php';
 require_once __DIR__ . '/../src/Ticket.php';
+$user = new Client(1, "Alice", "Martin", "alice@example.test");
 $ticket1 = new Ticket(
     1,
     "Ordinateur ne démarre plus",
     "Le PC ne démarre pas",
     "haute",
-    "ouvert"
+    "ouvert",
+    $user
 );
 $ticket2 = new Ticket(
-      2,
-    "Impossible d accéder à la messagerie",
-    "La messagerie ne s ouvre pas",
+    2,
+    "Impossible d'accéder à la messagerie",
+    "La messagerie ne s'ouvre pas",
     "normale",
-    "ouvert"
+    "ouvert",
+    $user
 );
 echo $ticket1->getTitle();
 echo $ticket2->getTitle();
 echo "\n";
+
 $ticket3 = new Ticket(
     3,
     "Problème imprimante",
     "L'imprimante ne répond plus",
     "normale",
-    "ouvert"
+    "ouvert",
+    $user
 );
 $ticket3->display();
 $ticket3->changeTitle("Imprimante hors service");
