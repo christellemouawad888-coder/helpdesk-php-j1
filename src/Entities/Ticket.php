@@ -1,5 +1,8 @@
 <?php
-require_once __DIR__ . '/Contract/NotifiableInterface.php';
+namespace App\Entities;
+use InvalidArgumentException;
+use App\Contract\NotifiableInterface;
+require_once __DIR__ . '/../Contract/NotifiableInterface.php';
 class Ticket implements NotifiableInterface
 {
     private int $id;

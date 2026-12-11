@@ -1,8 +1,12 @@
 <?php
-require_once __DIR__ . '/../src/Client.php';
-require_once __DIR__ . '/../src/Technician.php';
-require_once __DIR__ . '/../src/Ticket.php';
-require_once __DIR__ . '/../src/Comment.php';
+use App\Entities\Client;
+use App\Entities\Technician;
+use App\Entities\Ticket;
+use App\Entities\Comment;
+require_once __DIR__ . '/../src/Entities/Client.php';
+require_once __DIR__ . '/../src/Entities/Technician.php';
+require_once __DIR__ . '/../src/Entities/Ticket.php';
+require_once __DIR__ . '/../src/Entities/Comment.php';
 $user = new Client(1, "Alice", "Martin", "alice@example.test");
 $technician = new Technician(
     2,

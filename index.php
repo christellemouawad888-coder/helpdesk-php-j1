@@ -1,6 +1,8 @@
 <?php
-require_once __DIR__ . '/src/Client.php';
-require_once __DIR__ . '/src/Ticket.php';
+use App\Entities\Client;
+use App\Entities\Ticket;
+require_once __DIR__ . '/src/Entities/Ticket.php';
+require_once __DIR__ . '/src/Entities/Client.php';
 $user = new Client(1, "Alice", "Martin", "alice@example.test");
 $ticket1 = new Ticket(
     1,
