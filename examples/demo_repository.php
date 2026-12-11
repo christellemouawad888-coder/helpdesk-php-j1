@@ -1,0 +1,26 @@
+<?php
+use App\Entities\Client;
+use App\Entities\Ticket;
+use App\Repositories\InMemoryTicketRepository;
+require_once __DIR__ . '/../src/Entities/Client.php';
+require_once __DIR__ . '/../src/Entities/Ticket.php';
+require_once __DIR__ . '/../src/Repositories/InMemoryTicketRepository.php';
+$repository = new InMemoryTicketRepository();
+$client = new Client(1, "Alice", "Martin", "alice@example.test");
+$ticket1 = new Ticket(1, "Ordinateur ne démarre plus", "Le PC ne s'allume pas", "haute", "ouvert", $client);
+$repository->save($ticket1);
+assert($repository->findById(1) === $ticket1);
+$ticket2 = new Ticket(2, "Problème de connexion réseau", "Le PC ne se connecte pas", "normale", "ouvert", $client);
+$ticket3 = new Ticket(3, "Installation d'un logiciel", "Le logiciel est en cours d'installation", "normale", "en_cours", $client);
+$repository->save($ticket2);
+$repository->save($ticket3);
+assert(count($repository->findAll()) === 3);
+assert($repository->findById(2) === $ticket2);
+assert($repository->findById(99) === null);
+$supprime = $repository->delete(2);
+assert($supprime === true);
+assert($repository->findById(2) === null);
+assert(count($repository->findAll()) === 2);
+$supprime = $repository->delete(99);
+assert($supprime === false);
+echo "Tests du repository terminés.\n";
