@@ -78,6 +78,9 @@ class TicketService
         if (trim($ticket->getTitle()) === '') {
             throw new InvalidArgumentException('Le titre est obligatoire.');
         }
+        if (preg_match('/\A.{1,180}\z/us', $ticket->getTitle()) !== 1) {
+            throw new InvalidArgumentException('Le titre doit faire au plus 180 caractères.');
+        }
         if (strlen(trim($ticket->getDescription())) < 10) {
             throw new InvalidArgumentException('La description est trop courte.');
         }

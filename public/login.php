@@ -30,24 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: index.php');
             exit;
         }
+        http_response_code(422);
         $error = 'Identifiants incorrects.';
     } catch (RuntimeException $exception) {
-        $error = 'Connexion indisponible.';
+        http_response_code(503);
+        $error = 'La connexion est indisponible. Réessaie dans un instant.';
     }
 }
-?>
-<!doctype html>
-<html lang="fr">
-<meta charset="utf-8">
-<title>Connexion Helpdesk</title>
-<h1>Connexion Helpdesk</h1>
-<?php if ($error !== ''): ?>
-    <p><?= h($error) ?></p>
-<?php endif; ?>
-<form method="post">
-    <input type="hidden" name="csrf_token" value="<?= h($_SESSION['csrf_token']) ?>">
-    <label>E-mail <input type="email" name="email" required></label>
-    <label>Mot de passe <input type="password" name="password" required></label>
-    <button>Se connecter</button>
-</form>
-</html>
+require __DIR__ . '/../views/login.php';
