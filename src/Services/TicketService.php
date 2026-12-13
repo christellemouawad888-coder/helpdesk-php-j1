@@ -1,58 +1,105 @@
 <?php
 namespace App\Services;
+use App\Entities\Client;
 use App\Entities\Ticket;
-use App\Entities\User;
-use App\Repositories\TicketRepositoryInterface;
+use App\Repositories\TicketRepository;
+use App\Repositories\UserRepository;
 use InvalidArgumentException;
 class TicketService
 {
     public function __construct(
-        private TicketRepositoryInterface $repository
+        private TicketRepository $repository,
+        private UserRepository $users
     ) {
     }
-    public function createTicket(string $title, string $description, User $user): Ticket
+    public function createTicket(Ticket $ticket): int
     {
-        if (trim($title) === '') {
-            throw new InvalidArgumentException('Le titre ne peut pas etre vide.');
+        $this->validate($ticket);
+        if ($ticket->getStatus() !== 'open') {
+            throw new InvalidArgumentException('Un nouveau ticket doit être ouvert.');
         }
-        if (trim($description) === '') {
-            throw new InvalidArgumentException('La description ne peut pas etre vide.');
+        if (!$this->users->exists($ticket->getUserId())) {
+            throw new InvalidArgumentException('Demandeur introuvable.');
         }
-        $id = 1;
-        while ($this->repository->findById($id) !== null) {
-            $id++;
-        }
-        $ticket = new Ticket($id, $title, $description, 'normale', 'ouvert', $user);
-        return $this->repository->save($ticket);
+        return $this->repository->create($ticket);
     }
-    public function getTicket(int $id): Ticket
+    public function getTickets(array $user): array
+    {
+        if ($user['role'] === 'user') {
+            return $this->repository->findByUserId((int) $user['id']);
+        }
+        $tickets = [];
+        foreach ($this->repository->findAll() as $ticket) {
+            if ($this->canView($ticket, $user)) {
+                $tickets[] = $ticket;
+            }
+        }
+        return $tickets;
+    }
+    public function getTicket(int $id, array $user): array
     {
         $ticket = $this->repository->findById($id);
 
-        if ($ticket === null) {
-            throw new InvalidArgumentException('Ticket introuvable.');
+        if ($ticket === null || !$this->canView($ticket, $user)) {
+            throw new InvalidArgumentException('Ticket introuvable ou accès refusé.');
         }
         return $ticket;
     }
-    public function getAllTickets(): array
-    {
-        return $this->repository->findAll();
-    }
-    public function closeTicket(int $id): Ticket
-    {
-        $ticket = $this->getTicket($id);
-        if ($ticket->getStatus() === 'ferme') {
-            throw new InvalidArgumentException('Le ticket est deja ferme.');
+    public function updateTicket(
+        int $id,
+        string $title,
+        string $description,
+        string $priority,
+        string $status,
+        array $user
+    ): void {
+        $current = $this->getEditableTicket($id, $user);
+        $author = $this->users->findById((int) $current['user_id']);
+        if ($author === null) {
+            throw new InvalidArgumentException('Demandeur introuvable.');
         }
-        $ticket->close();
-        return $this->repository->save($ticket);
+        $creator = new Client(
+            (int) $author['id'],
+            $author['firstname'],
+            $author['lastname'],
+            $author['email']
+        );
+        $ticket = new Ticket($id, $title, $description, $priority, $status, $creator);
+        $this->validate($ticket);
+        $this->repository->update($ticket);
     }
-    public function deleteTicket(int $id): bool
+    public function deleteTicket(int $id, array $user): bool
     {
-        $supprime = $this->repository->delete($id);
-        if (!$supprime) {
-            throw new InvalidArgumentException('Ticket introuvable.');
+        $this->getEditableTicket($id, $user);
+        return $this->repository->delete($id);
+    }
+    private function validate(Ticket $ticket): void
+    {
+        if (trim($ticket->getTitle()) === '') {
+            throw new InvalidArgumentException('Le titre est obligatoire.');
         }
-        return $supprime;
+        if (strlen(trim($ticket->getDescription())) < 10) {
+            throw new InvalidArgumentException('La description est trop courte.');
+        }
+        if (!in_array($ticket->getPriority(), ['low', 'normal', 'high', 'urgent'], true)) {
+            throw new InvalidArgumentException('Priorité invalide.');
+        }
+        if (!in_array($ticket->getStatus(), ['open', 'in_progress', 'waiting', 'closed'], true)) {
+            throw new InvalidArgumentException('Statut invalide.');
+        }
+    }
+    private function canView(array $ticket, array $user): bool
+    {
+        return (int) $ticket['user_id'] === (int) $user['id']
+            || $user['role'] === 'admin'
+            || ($user['role'] === 'technician' && $ticket['status'] !== 'closed');
+    }
+    private function getEditableTicket(int $id, array $user): array
+    {
+        $ticket = $this->getTicket($id, $user);
+        if ($user['role'] !== 'admin' && (int) $ticket['user_id'] !== (int) $user['id']) {
+            throw new InvalidArgumentException('Action non autorisée.');
+        }
+        return $ticket;
     }
 }

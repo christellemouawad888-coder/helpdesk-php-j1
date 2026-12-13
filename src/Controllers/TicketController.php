@@ -1,43 +1,44 @@
 <?php
 namespace App\Controllers;
-use App\Entities\User;
+use App\Entities\Client;
+use App\Entities\Ticket;
 use App\Services\TicketService;
-use InvalidArgumentException;
 class TicketController
 {
-    public function __construct(
-        private TicketService $ticketService
-    ) {
-    }
-    public function index(): array
+    public function __construct(private TicketService $service)
     {
-        return $this->ticketService->getAllTickets();
     }
-    public function show(int $id): array
+    public function index(array $user): array
     {
-        try {
-            $ticket = $this->ticketService->getTicket($id);
-            return ['ticket' => $ticket];
-        } catch (InvalidArgumentException $exception) {
-            return ['erreur' => $exception->getMessage()];
-        }
+        return $this->service->getTickets($user);
     }
-    public function create(string $title, string $description, User $user): array
+    public function show(int $id, array $user): array
     {
-        try {
-            $ticket = $this->ticketService->createTicket($title, $description, $user);
-            return ['ticket' => $ticket];
-        } catch (InvalidArgumentException $exception) {
-            return ['erreur' => $exception->getMessage()];
-        }
+        return $this->service->getTicket($id, $user);
     }
-    public function close(int $id): array
+    public function create(string $title, string $description, string $priority, array $user): int
     {
-        try {
-            $ticket = $this->ticketService->closeTicket($id);
-            return ['ticket' => $ticket];
-        } catch (InvalidArgumentException $exception) {
-            return ['erreur' => $exception->getMessage()];
-        }
+        $creator = new Client(
+            (int) $user['id'],
+            $user['firstname'],
+            $user['lastname'],
+            $user['email']
+        );
+        $ticket = new Ticket(0, $title, $description, $priority, 'open', $creator);
+        return $this->service->createTicket($ticket);
+    }
+    public function update(
+        int $id,
+        string $title,
+        string $description,
+        string $priority,
+        string $status,
+        array $user
+    ): void {
+        $this->service->updateTicket($id, $title, $description, $priority, $status, $user);
+    }
+    public function delete(int $id, array $user): bool
+    {
+        return $this->service->deleteTicket($id, $user);
     }
 }

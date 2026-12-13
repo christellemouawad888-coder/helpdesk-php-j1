@@ -1,49 +1,41 @@
-## Jour 3 – Projet Helpdesk
+## Jour 4 – Helpdesk avec MySQL
 
-Ce projet sert à créer des tickets quand il y a un problème informatique et à suivre leur état
+Dans ce TP les tickets sont enregistrés dans MySQL. Je peux donc les retrouver même après avoir fermé le programme
 
-Pour ce TP je me suis servie de PHP 8.4 avec Composer et Git
+Pour lancer le projet il faut PHP 8.4 avec PDO et pdo_mysql ainsi que Composer et MySQL ou MariaDB
 
-### Organisation du projet
+### Préparer la base
 
-Dans `src` il y a les classes du projet
+Dans phpMyAdmin je commence par importer `database/schema.sql`. Ce fichier crée la base `helpdesk` avec les deux tables `users` et `tickets`
 
-Le repository garde les tickets en mémoire et le service vérifie ce qui est possible avec chaque ticket
+Chaque utilisateur et chaque ticket a son propre `id`. Le champ `user_id` permet de savoir qui a créé le ticket. Deux comptes ne peuvent pas avoir le même e-mail et le mot de passe est gardé sous forme de hash
 
-Le contrôleur appelle le service quand on veut faire une action
+Le fichier `.env.example` montre les réglages de connexion. Si les identifiants sont différents sur un autre PC on peut les renseigner dans PowerShell avec `$env:DB_USER` et `$env:DB_PASSWORD`
 
-Le scénario final est dans `public` et les vérifications sont dans `tests` et `examples`
+### Lancer sur mon PC
 
-### Lancer le projet
+Je démarre WampServer puis je lance ces commandes dans le terminal de VS Code
 
-Une fois le dépôt récupéré je me place dans le dossier du projet et je lance
-
-```sh
-composer dump-autoload
-php -d zend.assertions=1 public/index.php
+```powershell
+$php = "C:\wamp64\bin\php\php8.4.28\php.exe"
+& $php -d zend.assertions=1 tests/connexion-j4.php
+$env:HELPDESK_TEST_PASSWORD = Read-Host "Choisis un mot de passe de test"
+& $php database/seed.php
+& $php -d zend.assertions=1 tests/ticket-crud.php
+Remove-Item Env:HELPDESK_TEST_PASSWORD
+& $php -S localhost:8000 -t public
 ```
 
-On peut créer un ticket et le retrouver puis afficher la liste ou fermer un ticket
+Ensuite je vais sur http://localhost:8000 et je me connecte avec `camille@example.test` et le mot de passe choisi dans le terminal
 
-Le service permet aussi de supprimer un ticket
+Une fois connectée je peux créer un ticket puis le retrouver dans la liste. Je peux aussi le modifier ou le supprimer si mon compte en a le droit
 
-Les tickets restent dans un tableau et disparaissent quand on ferme le programme
+### Mes vérifications
 
-### Vérifications
+Les deux tables sont bien visibles dans phpMyAdmin et le test de connexion à MySQL a réussi
 
-```sh
-php -d zend.assertions=1 examples/demo_repository.php
-php -d zend.assertions=1 tests/TicketServiceTest.php
-php examples/demo_service.php
-php -d zend.assertions=1 examples/demo_controller.php
-```
+Il me reste à confirmer le résultat de `tests/ticket-crud.php`. Ce script vérifie les identifiants de connexion et les différentes actions sur un ticket
 
-### Bilan individuel
+Dans le navigateur il me reste à vérifier que la page est bloquée sans connexion et après la déconnexion. Je dois aussi vérifier que le formulaire est refusé si le jeton CSRF manque ou est incorrect et que les balises dans un titre restent affichées comme du texte. Avec deux comptes je peux vérifier que chaque demandeur voit seulement ses propres tickets
 
-1. Une entité représente un objet du projet comme un ticket et le repository sert à enregistrer les tickets et à les retrouver
-2. Le service applique les règles du projet et le repository gère les données
-3. Le contrôleur reçoit la demande puis appelle le service et renvoie le résultat ou le message reçu en cas de problème
-4. Avec une interface je peux changer le repository sans devoir réécrire le service
-5. On donne le repository au service quand on crée le service donc on peut le remplacer plus facilement
-6. Au début Windows bloquait PHP et même après avoir installé Composer le terminal ne le reconnaissait pas donc il a fallu recharger le PATH dans PowerShell
-7. Pour la prochaine version je voudrais mettre les tickets dans une base de données pour pouvoir les retrouver après avoir fermé le programme
+Pour créer le compte de test je passe par le script `database/seed.php`
