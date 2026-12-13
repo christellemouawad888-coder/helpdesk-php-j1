@@ -21,7 +21,7 @@ class Ticket implements NotifiableInterface
         string $status,
         User $creator
     ) {
-        $allowedStatuses = ['ouvert', 'en_cours', 'ferme'];
+        $allowedStatuses = ['ouvert', 'en_cours', 'ferme', 'open', 'in_progress', 'waiting', 'closed'];
 
         if (!in_array($status, $allowedStatuses, true)) {
             throw new InvalidArgumentException('Etat invalide.');
@@ -56,7 +56,11 @@ class Ticket implements NotifiableInterface
             'basse',
             'normale',
             'haute',
-            'critique'
+            'critique',
+            'low',
+            'normal',
+            'high',
+            'urgent'
         ];
 
         if (!in_array($priority, $allowedPriorities, true)) {
@@ -67,7 +71,11 @@ class Ticket implements NotifiableInterface
     }
     public function close(): void
     {
-        $this->status = "ferme";
+        if (in_array($this->status, ['open', 'in_progress', 'waiting', 'closed'], true)) {
+            $this->status = 'closed';
+        } else {
+            $this->status = 'ferme';
+        }
     }
     public function getId(): int
     {
@@ -76,6 +84,10 @@ class Ticket implements NotifiableInterface
     public function getTitle(): string
     {
         return $this->title;
+    }
+    public function getDescription(): string
+    {
+        return $this->description;
     }
     public function getPriority(): string
     {
@@ -88,6 +100,10 @@ class Ticket implements NotifiableInterface
     public function getCreator(): User
     {
         return $this->creator;
+    }
+    public function getUserId(): int
+    {
+        return $this->creator->getId();
     }
     public function assignTo(Technician $technician): void
     {
