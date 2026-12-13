@@ -1,41 +1,69 @@
-## Jour 4 – Helpdesk avec MySQL
+# Helpdesk
 
-Dans ce TP les tickets sont enregistrés dans MySQL. Je peux donc les retrouver même après avoir fermé le programme
+## Présentation
 
-Pour lancer le projet il faut PHP 8.4 avec PDO et pdo_mysql ainsi que Composer et MySQL ou MariaDB
+Helpdesk permet de signaler une panne informatique et de suivre le ticket. Ce projet a été réalisé dans le cadre du cours PHP orienté objet à IPSSI.
 
-### Préparer la base
+## Fonctionnalités
 
-Dans phpMyAdmin je commence par importer `database/schema.sql`. Ce fichier crée la base `helpdesk` avec les deux tables `users` et `tickets`
+- Se connecter et se déconnecter.
+- Créer un ticket avec un titre, une description et une priorité.
+- Afficher la liste et ouvrir le détail d’un ticket.
+- Modifier les informations et le statut d’un ticket ou le supprimer selon ses droits.
 
-Chaque utilisateur et chaque ticket a son propre `id`. Le champ `user_id` permet de savoir qui a créé le ticket. Deux comptes ne peuvent pas avoir le même e-mail et le mot de passe est gardé sous forme de hash
+Un demandeur gère ses propres tickets. Un technicien peut aussi consulter les tickets encore actifs. Un administrateur peut gérer tous les tickets. Les tickets sont conservés en base.
 
-Le fichier `.env.example` montre les réglages de connexion. Si les identifiants sont différents sur un autre PC on peut les renseigner dans PowerShell avec `$env:DB_USER` et `$env:DB_PASSWORD`
+## Technologies et prérequis
 
-### Lancer sur mon PC
+- PHP 8.4 avec PDO et le pilote `pdo_mysql`.
+- MySQL ou MariaDB.
+- Composer pour charger les classes et Git pour récupérer le dépôt.
+- Bootstrap 5.3.3 chargé par CDN pour la présentation des pages.
 
-Je démarre WampServer puis je lance ces commandes dans le terminal de VS Code
+Le dossier `src` contient les entités, les repositories, les services et les contrôleurs. Les points d’entrée sont dans `public` et le HTML dans `views`.
+
+## Installation
+
+```sh
+git clone https://github.com/christellemouawad888-coder/helpdesk-php-j1.git
+cd helpdesk-php-j1
+composer dump-autoload
+```
+
+Démarrer MySQL, puis importer `database/schema.sql` depuis l’onglet **Importer** de phpMyAdmin si la base `helpdesk` est vide. Le script crée les tables `users` et `tickets` et relie chaque ticket à son auteur.
+
+## Connexion à la base
+
+`.env.example` montre les variables disponibles. PHP les lit dans l’environnement du terminal. Pour une installation locale, les valeurs par défaut sont `127.0.0.1`, le port `3306`, la base `helpdesk` et le compte `root` avec un mot de passe vide.
+
+Si ta configuration est différente, définis `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD` dans ton terminal selon tes réglages. Dans PowerShell, par exemple, `$env:DB_USER = "mon_compte_local"`. Garde le vrai mot de passe en local.
+
+## Compte de démonstration et lancement
+
+Dans PowerShell, à la racine du projet :
 
 ```powershell
-$php = "C:\wamp64\bin\php\php8.4.28\php.exe"
-& $php -d zend.assertions=1 tests/connexion-j4.php
+$php = "php"
 $env:HELPDESK_TEST_PASSWORD = Read-Host "Choisis un mot de passe de test"
 & $php database/seed.php
+& $php -d zend.assertions=1 tests/connexion-j4.php
 & $php -d zend.assertions=1 tests/ticket-crud.php
 Remove-Item Env:HELPDESK_TEST_PASSWORD
 & $php -S localhost:8000 -t public
 ```
 
-Ensuite je vais sur http://localhost:8000 et je me connecte avec `camille@example.test` et le mot de passe choisi dans le terminal
+Si la commande `php` est introuvable, mets le chemin de ton `php.exe` Wamp dans la première ligne, par exemple `C:\wamp64\bin\php\php8.4.28\php.exe`.
 
-Une fois connectée je peux créer un ticket puis le retrouver dans la liste. Je peux aussi le modifier ou le supprimer si mon compte en a le droit
+Ouvre [le Helpdesk local](http://localhost:8000) et connecte-toi avec `camille@example.test` et le mot de passe choisi. Le script crée ce compte fictif et stocke uniquement son hash. Le serveur intégré sert aux essais locaux.
 
-### Mes vérifications
+## Tests et recette
 
-Les deux tables sont bien visibles dans phpMyAdmin et le test de connexion à MySQL a réussi
+La [recette du Jour 5](docs/recette-j5.md) détaille les scénarios et les preuves. La [revue de sécurité](docs/revue-securite-j5.md) reprend les contrôles effectués et leurs limites. Les commandes ci-dessus permettent de rejouer les tests PHP.
 
-Il me reste à confirmer le résultat de `tests/ticket-crud.php`. Ce script vérifie les identifiants de connexion et les différentes actions sur un ticket
+## Limites connues
 
-Dans le navigateur il me reste à vérifier que la page est bloquée sans connexion et après la déconnexion. Je dois aussi vérifier que le formulaire est refusé si le jeton CSRF manque ou est incorrect et que les balises dans un titre restent affichées comme du texte. Avec deux comptes je peux vérifier que chaque demandeur voit seulement ses propres tickets
+Le projet ne propose pas de formulaire d’inscription ni de procédure pour réinitialiser son mot de passe. L’affectation à un technicien existe dans le modèle des premiers jours. L’interface MySQL ne la gère pas. Les anciennes démos du Jour 3 utilisant le service en mémoire se lancent depuis la version `c15203d`.
 
-Pour créer le compte de test je passe par le script `database/seed.php`
+## Auteur et contexte
+
+Christelle Mouawad · IPSSI · Projet fil rouge PHP orienté objet.
